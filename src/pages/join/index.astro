@@ -1,0 +1,33 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import "@/styles/post.css";
+import { FORM_URL, DISCORD_URL } from "@/site-links";
+---
+
+<Layout pageTitle="意願表單">
+  <Fragment slot="head">
+    <meta name="description" content="先說說你想解決什麼。" />
+  </Fragment>
+  <div class="article wrap">
+    <article class="post block">
+      <div class="body md">
+        <h2>先說說你想解決什麼</h2>
+        <p>表單只收必要的資料:</p>
+        <ul>
+          <li>想解決的問題</li>
+          <li>稱呼(不用本名)</li>
+          <li>聯絡方式(Email 或 Discord)</li>
+          <li>年齡區間</li>
+          <li>可出席時段</li>
+        </ul>
+        {FORM_URL ? (
+          <p><a href={FORM_URL} target="_blank" rel="noopener">前往填寫表單 →</a></p>
+        ) : (
+          <p><strong>表單準備中,開放後按鈕會出現在這裡。</strong></p>
+        )}
+        <p>送出意願不等於報名完成。未滿 18 歲參加實體活動需家長同意。</p>
+        {DISCORD_URL && <p><a href={DISCORD_URL} target="_blank" rel="noopener">加入 Discord</a></p>}
+      </div>
+    </article>
+  </div>
+</Layout>

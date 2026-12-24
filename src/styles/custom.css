@@ -1,0 +1,47 @@
+/* 本站自訂外觀:單一主色、素色頁首,覆蓋模板預設(需最後載入) */
+:root, :root[data-theme="light"], :root[data-theme="dark"] {
+  --primary-color: oklch(0.55 0.11 200);
+  --color-pink: oklch(0.62 0.11 200);
+  --color-red: oklch(0.55 0.11 200);
+  --color-orange: oklch(0.66 0.11 180);
+  --nav-bg: oklch(0.3 0.05 235);
+  --header-cover-bg: oklch(0.3 0.05 235);
+}
+
+/* 頁首:不用照片,改深藍到青綠的素色漸層 */
+.spacer { height: 34vh !important; }
+#brand { height: 36vh !important; min-height: 15rem; }
+#brand .artboard { display: none; }
+#imgs {
+  height: 46vh !important;
+  min-height: 20rem !important;
+  filter: none !important;
+  background: linear-gradient(135deg, oklch(0.27 0.05 250), oklch(0.45 0.09 200)) !important;
+}
+#imgs > :not(.imgs-overlay), #imgs .imgs-overlay { display: none; }
+
+/* 文章卡片:拿掉模板附的照片 */
+.cover img, .cover picture { display: none !important; }
+.cover { background: linear-gradient(135deg, oklch(0.3 0.05 250), oklch(0.5 0.09 200)) !important; }
+
+/* 首頁只有一個分類、側欄的文章統計,都先藏起來 */
+.categories-section { display: none; }
+.state { display: none !important; }
+
+/* 工作坊海報風:深綠格線 + 黃色行動色(參考學長設計稿的手法) */
+:root, [data-theme="light"], [data-theme="dark"] {
+  --primary-color: #0d4a43 !important;
+  --color-pink: #0d4a43 !important;
+  --color-red: #146158 !important;
+  --color-orange: #1d7a6e !important;
+  --nav-bg: #0d4a43 !important;
+  --header-cover-bg: #0d4a43 !important;
+  --yellow: #fecf1f;
+  --ink: #1d1f1e;
+}
+[data-theme="dark"] { --primary-color: #5fc4b4 !important; --ink: #dfe7e4; }
+#imgs, .cover {
+  background-color: #0d4a43 !important;
+  background-image: linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px) !important;
+  background-size: 38px 38px !important;
+}

@@ -1,0 +1,103 @@
+---
+const steps = [
+  { no: "1", title: "找問題", text: "聽分享者講一個實際遇到的困難,或帶自己的問題來,改寫成做得到的題目。" },
+  { no: "2", title: "動手做", text: "和組員一起用 AI 工具做出第一版,再分階段回報進度。" },
+  { no: "3", title: "交出成果", text: "完成的作品公開展示,讓別人看見你的解法。" },
+];
+const examples = [
+  ["社團借器材老是漏登記", "做一個掃碼就能借還的小表單"],
+  ["讀書筆記散在各處找不到", "做一個能用問句查筆記的助手"],
+  ["活動報名要一個個回訊息", "做一個自動回覆常見問題的機器人"],
+];
+const faq = [
+  ["不限年齡", "願意動手做專題就能參加。"],
+  ["不用先考試", "依你提出的題目與解決方法分級。"],
+  ["不用會訓練模型", "我們偏應用,從解決問題開始。"],
+  ["不收課程費", "也不發認證,你帶走的是一件自己參與完成的專案。"],
+];
+---
+
+<section class="home-intro">
+  <div class="block hero">
+    <div>
+    <h2>你想解決什麼問題?把它做成一件作品。</h2>
+    <p>讓對 AI 有興趣的人,從自己提出的問題出發,做出一件完成的專案。</p>
+    <p class="actions">
+      <a class="primary" href="/join/">填意願表單</a>
+      <a class="secondary" href="/posts/first-event/">看第一場活動</a>
+    </p>
+    </div>
+    <ul class="stack" aria-label="範例題目">
+      {examples.map((e) => (
+        <li><small>範例題目</small><strong>{e[0]}</strong><span>{e[1]}</span></li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="block">
+    <h3>用過 AI,跟能拿它解決一個真實問題,是兩回事</h3>
+    <ul class="stats">
+      <li><strong>52.45%</strong><span>受訪民眾用過生成式 AI,首度過半</span></li>
+      <li><strong>47.8%</strong><span>受訪企業有實際應用 AI,人才仍是最弱的一環</span></li>
+    </ul>
+    <p class="source">
+      資料來源:<a href="https://www.bnext.com.tw/article/93556/twnic2026">TWNIC 2026 年度《台灣網路報告》</a>;
+      <a href="https://edge.aif.tw/2026-ai-research-news/">人工智慧科技基金會《2026 台灣產業 AI 化大調查》</a>(228 家企業)
+    </p>
+  </div>
+
+  <div class="block">
+    <h3>我們補上中間這一段</h3>
+    <ol class="steps">
+      {steps.map((s) => (
+        <li><b>{s.no}</b><h4>{s.title}</h4><p>{s.text}</p></li>
+      ))}
+    </ol>
+  </div>
+
+  <div class="block">
+    <h3>誰可以參加</h3>
+    <dl>
+      {faq.map(([q, a]) => (
+        <div><dt>{q}</dt><dd>{a}</dd></div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .home-intro { padding: 2rem 1.25rem 1rem; }
+  .block { margin-bottom: 3rem; }
+  h2 { font-size: 1.9rem; font-weight: 900; line-height: 1.45; margin: 0 0 0.75rem; }
+  h3 { font-size: 1.35rem; font-weight: 900; margin: 0 0 1rem; }
+  h4 { font-size: 1.1rem; font-weight: 800; margin: 0.25rem 0; }
+  .hero { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); align-items: center; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+  .actions a { padding: 0.6rem 1.4rem; border-radius: 6px; border: 2px solid var(--ink); font-weight: 700; color: var(--ink); transition: transform 0.12s, box-shadow 0.12s, background-color 0.12s; }
+  .actions .primary { background: var(--yellow); color: #1d1f1e; border-color: #1d1f1e; }
+  .actions a:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+  .actions a:active { transform: none; box-shadow: none; }
+  .stack { isolation: isolate; list-style: none; margin: 0; padding: 0.5rem 0.75rem; display: grid; }
+  .stack li { grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; min-height: 11rem; padding: 1.5rem; border: 2px solid #1d1f1e; border-radius: 8px; background: #fff; color: #1d1f1e; animation: deal 12s infinite; }
+  .stack strong { font-size: 1.2rem; font-weight: 800; }
+  .stack small { align-self: flex-start; background: #d2e7e0; border: 2px solid #1d1f1e; border-radius: 4px; padding: 0 0.5rem; font-weight: 700; }
+  .stack li:nth-child(1) { z-index: 3; rotate: 1.5deg; }
+  .stack li:nth-child(2) { z-index: 2; rotate: -3deg; background: var(--yellow); animation-delay: -8s; }
+  .stack li:nth-child(3) { z-index: 1; rotate: 4deg; background: #e2ede7; animation-delay: -4s; }
+  @keyframes deal { 0%, 30% { z-index: 3; translate: 0 0; } 33.4%, 63% { z-index: 1; translate: 0 6px; } 66.7%, 97% { z-index: 2; translate: 0 3px; } 100% { z-index: 3; translate: 0 0; } }
+  .stats { list-style: none; padding: 0; margin: 0 0 0.75rem; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+  .stats li, .steps li { border: 2px solid var(--ink); border-radius: 8px; padding: 1.25rem; transition: transform 0.2s, box-shadow 0.2s; }
+  .stats li { display: flex; flex-direction: column; gap: 0.25rem; }
+  .stats li:hover, .steps li:hover { transform: translateY(-8px); box-shadow: 0 8px 0 var(--yellow); }
+  .stats strong { font-size: 2.6rem; line-height: 1.2; color: var(--primary-color); }
+  .source { font-size: 0.8rem; color: var(--grey-5); }
+  .source a { text-decoration: underline; }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+  .steps li { border-top: 10px solid var(--yellow); }
+  .steps b { font-size: 1.6rem; color: var(--primary-color); }
+  dl { margin: 0; }
+  dl div { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; padding: 0.75rem 0; border-top: 2px solid var(--grey-3); }
+  dt { font-weight: 800; min-width: 9rem; }
+  dd { margin: 0; }
+  @media (prefers-reduced-motion: reduce) { .stack li { animation: none; } .actions a, .stats li, .steps li { transition: none; } }
+</style>
