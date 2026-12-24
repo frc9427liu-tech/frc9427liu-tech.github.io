@@ -11,6 +11,7 @@ export default defineConfig({
     { href: "/roadmap/", text: "未來規劃", icon: "i-ri-route-line" },
     { href: "/posts/first-event/", text: "活動", icon: "i-ri-book-shelf-fill" },
     { href: "/works/", text: "成果", icon: "i-ri-star-line" },
+    { href: "/faq/", text: "常見問題", icon: "i-ri-question-line" },
     { href: "/join/", text: "填意願表單", icon: "i-ri-edit-line" },
     { href: "/archives/", text: "所有文章", icon: "i-ri-archive-line" },
   ],
