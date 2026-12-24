@@ -223,7 +223,7 @@ function SearchPage(props: SearchPageProps) {
       <button
         type="button"
         class="search-overlay"
-        aria-label="Close search overlay"
+        aria-label="關閉搜尋"
         onclick={closeSearch}
       ></button>
 
@@ -232,7 +232,7 @@ function SearchPage(props: SearchPageProps) {
         class="pagefind-panel"
         role="dialog"
         aria-modal="true"
-        aria-label="Search"
+        aria-label="站內搜尋"
       >
         <div class="search-panel__ornament" aria-hidden="true">
           <span class="search-panel__icon i-ri-search-line"></span>
@@ -243,7 +243,7 @@ function SearchPage(props: SearchPageProps) {
           type="button"
           class="search-panel__close"
           onclick={closeSearch}
-          aria-label="Close search"
+          aria-label="關閉搜尋"
           aria-controls="pagefind-results-region"
         >
           <span class="i-ri-close-line"></span>
