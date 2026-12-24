@@ -46,14 +46,15 @@ function formatDate(date: Date): string {
 }
 ---
 
-<Layout pageTitle={`${year} 年归档`}>
+<Layout pageTitle={`${year} 年歸檔`}>
+  <meta slot="head" name="description" content={`AI 實作社群 ${year} 年發布的所有文章`} />
   <div class="wrap">
     <div class="timeline">
       <h2 class="item header">
         <a href="/archives/">{t("archive.all")}</a>
         <small>/</small>
         {year} 年
-        <small>归档</small>
+        <small>歸檔</small>
       </h2>
 
       {

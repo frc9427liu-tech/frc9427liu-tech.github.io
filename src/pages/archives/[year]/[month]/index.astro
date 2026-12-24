@@ -60,7 +60,8 @@ function formatDate(date: Date): string {
 }
 ---
 
-<Layout pageTitle={`${year} 年 ${month} 月归档`}>
+<Layout pageTitle={`${year} 年 ${month} 月歸檔`}>
+  <meta slot="head" name="description" content={`AI 實作社群 ${year} 年 ${month} 月發布的文章`} />
   <div class="wrap">
     <div class="timeline">
       <h2 class="item header">
@@ -71,7 +72,7 @@ function formatDate(date: Date): string {
         </a>
         <small>/</small>
         {month} 月
-        <small>归档</small>
+        <small>歸檔</small>
       </h2>
 
       {
