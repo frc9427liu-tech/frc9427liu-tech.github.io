@@ -32,7 +32,7 @@ describe("LeftNavBtn 侧边栏开关", () => {
     const { container } = render(() => <LeftNavBtn />);
 
     const button = buttonOf(container);
-    expect(button.getAttribute("aria-label")).toBe("Toggle sidebar");
+    expect(button.getAttribute("aria-label")).toBe("開關側邊選單");
     expect(button.querySelector(".line-1")).toBeNull();
     expect(button.querySelector(".line-2")).toBeNull();
     expect(button.querySelector(".line-3")).toBeNull();

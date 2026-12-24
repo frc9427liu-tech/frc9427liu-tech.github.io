@@ -26,7 +26,7 @@ import { FORM_URL, DISCORD_URL } from "@/site-links";
           <p><strong>表單準備中,開放後按鈕會出現在這裡。</strong>現在可以先<a href="/topics/">看看有什麼題目</a>,想一想自己要解決什麼,或看<a href="/posts/first-event/">第一場活動</a>的安排。</p>
         )}
         <h3>先把答案寫好</h3>
-        <p>填完按「複製」,傳給邀請你的幹部,或等表單開放時貼上。內容只留在你的裝置,網站不會收到。</p>
+        <p>填完按「複製」。經由幹部邀請的話,直接傳給對方;還沒認識我們的人,請等線上表單開放(公開聯絡窗口籌備中)。內容只留在你的裝置,網站不會收到。</p>
         <form id="draft">
           <label>想解決的問題<textarea name="想解決的問題" rows="3" required></textarea></label>
           <label>稱呼(不用本名)<input name="稱呼" required /></label>
@@ -51,12 +51,18 @@ import { FORM_URL, DISCORD_URL } from "@/site-links";
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
       const msg = f.querySelector("#draft-msg")!;
+      const empty = [...f.querySelectorAll<HTMLInputElement>("[required]")].find((x) => !x.value.trim());
+      if (empty) {
+        msg.textContent = `「${empty.name}」還沒填。`;
+        empty.focus();
+        return;
+      }
       const text = [...new FormData(f)].map(([k, v]) => `${k}:${String(v).trim() || "未填"}`).join("\n");
       try {
         await navigator.clipboard.writeText(text);
         msg.textContent = "已複製,貼給幹部就可以了。";
       } catch {
-        msg.textContent = text;
+        msg.textContent = `沒辦法自動複製,請選取下面的文字手動複製:\n${text}`;
       }
     });
   };
@@ -66,7 +72,7 @@ import { FORM_URL, DISCORD_URL } from "@/site-links";
 
 <style is:global>
   #draft label { display: block; font-weight: 700; margin-bottom: 0.7rem; }
-  #draft input, #draft textarea, #draft select { display: block; width: 100%; margin-top: 0.25rem; padding: 0.5rem 0.7rem; border: 2px solid #8886; border-radius: 6px; background: #fff; color: #1d1f1e; font: inherit; font-weight: 400; }
+  #draft input, #draft textarea, #draft select { display: block; width: 100%; margin-top: 0.25rem; padding: 0.5rem 0.7rem; border: 2px solid #7f8583; border-radius: 6px; background: #fff; color: #1d1f1e; font: inherit; font-weight: 400; }
   #draft button { padding: 0.5rem 1.4rem; border: 2px solid #1d1f1e; border-radius: 6px; background: #ffd21e; color: #1d1f1e; font: inherit; font-weight: 700; cursor: pointer; }
   #draft-msg { white-space: pre-wrap; }
 </style>

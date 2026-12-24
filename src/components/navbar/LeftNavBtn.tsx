@@ -14,7 +14,7 @@ function LeftNavBtn(props: LeftNavBtnProps) {
     <button
       class="left-nav-btn border-none bg-transparent flex flex-col cursor-pointer items-center justify-center lg:hidden"
       onclick={handleToggle}
-      aria-label="Toggle sidebar"
+      aria-label="開關側邊選單"
       type="button"
     >
       <div class="line-height-0 p-5 w-5.5 box-unset">

@@ -124,6 +124,9 @@ import "@/styles/post.css";
           this.open(id);
           this.render();
           this.$("[data-join]").focus();
+        } else if (del && !del.dataset.sure) {
+          del.dataset.sure = "1";
+          del.textContent = "再按一次,確定刪除";
         } else if (del) {
           this.mine = this.mine.filter((t) => t.id !== del.dataset.del);
           save("topics:mine", this.mine);
@@ -150,9 +153,21 @@ import "@/styles/post.css";
         form.reset();
         this.render();
       });
+      const box = this.$<HTMLDialogElement>("[data-detail]");
+      box.addEventListener("close", () => {
+        const back = this.querySelector<HTMLElement>(`[data-list] [data-id="${this.current}"]`) ?? this.querySelector<HTMLElement>("[data-new]");
+        back?.focus();
+      });
+      box.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" || e.isComposing || !(e.target as HTMLElement).matches("[data-log]")) return;
+        e.preventDefault();
+        this.querySelector<HTMLButtonElement>("[data-add]")?.click();
+      });
       this.render();
       if (location.hash) this.open(location.hash.slice(1));
     }
+
+    current = "";
 
     draft(): Topic {
       const f = new FormData(this.$<HTMLFormElement>("form"));
@@ -167,7 +182,7 @@ import "@/styles/post.css";
       const slots = Array.from({ length: t.need }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("");
       return `<span class="tag ${esc(t.level)}">${esc(t.level)}</span> <small>${t.mine ? "我提的" : "範例"}${n ? "・已加入" : ""}</small>
         <h3>${esc(t.title || "題目名稱")}</h3><p>${esc(t.pain || "困難是什麼")}</p>
-        <div class="slots">${slots}<small>還缺 ${t.need - n} 人</small></div>`;
+        <div class="slots">${slots}<small>${t.mine ? `還缺 ${t.need - n} 人` : `範例:預計 ${t.need} 人一組`}</small></div>`;
     }
 
     preview() { this.$("[data-preview]").innerHTML = this.card(this.draft()); }
@@ -183,6 +198,7 @@ import "@/styles/post.css";
     open(id: string) {
       const t = this.all().find((x) => x.id === id);
       if (!t) return;
+      this.current = id;
       const box = this.$<HTMLDialogElement>("[data-detail]");
       box.innerHTML = `${this.card(t)}
         <dl><dt>誰遇到困難</dt><dd>${esc(t.who)}</dd><dt>第一版要做出什麼</dt><dd>${esc(t.goal)}</dd></dl>

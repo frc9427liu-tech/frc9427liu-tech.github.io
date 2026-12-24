@@ -84,7 +84,7 @@ function NavBar(props: NavBarProps) {
               type="button"
               class="nav-action text-5 border-none bg-transparent"
               onclick={handleToggleTheme}
-              aria-label="Toggle theme"
+              aria-label="切換深色或淺色"
             >
               <div class={isDark() ? "i-ri-moon-line" : "i-ri-sun-line"}></div>
             </button>
@@ -95,7 +95,7 @@ function NavBar(props: NavBarProps) {
               id="search"
               class="nav-action text-5 border-none bg-transparent"
               onclick={() => props.onSearch?.()}
-              aria-label="Search"
+              aria-label="搜尋"
             >
               <div class="i-ri-search-line"></div>
             </button>

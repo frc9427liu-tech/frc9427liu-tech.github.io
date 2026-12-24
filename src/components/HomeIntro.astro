@@ -27,11 +27,14 @@ const faq = [
       <a class="secondary" href="/posts/first-event/">看第一場活動</a>
     </p>
     </div>
+    <div>
     <ul class="stack" aria-label="範例題目">
       {examples.map((e) => (
         <li><small>範例題目</small><strong>{e[0]}</strong><span>{e[1]}</span></li>
       ))}
     </ul>
+    <label class="pause"><input type="checkbox" /> 暫停卡片輪播</label>
+    </div>
   </div>
 
   <div class="block next">
@@ -112,6 +115,8 @@ const faq = [
   .stack li:nth-child(1) { z-index: 3; rotate: 1.5deg; }
   .stack li:nth-child(2) { z-index: 2; rotate: -3deg; background: var(--yellow); animation-delay: -8s; }
   .stack li:nth-child(3) { z-index: 1; rotate: 4deg; background: #e2ede7; animation-delay: -4s; }
+  .pause { display: block; margin: 0.5rem auto 0; font-size: 0.85rem; cursor: pointer; }
+  .stack:has(+ .pause input:checked) li { animation-play-state: paused; }
   .stack:hover li, .stack:focus-within li { animation-play-state: paused; }
   @media (prefers-reduced-motion: reduce) { .stack li { animation: none; } }
   @keyframes deal { 0%, 30% { z-index: 3; translate: 0 0; } 33.4%, 63% { z-index: 1; translate: 0 6px; } 66.7%, 97% { z-index: 2; translate: 0 3px; } 100% { z-index: 3; translate: 0 0; } }
@@ -120,7 +125,7 @@ const faq = [
   .stats li { display: flex; flex-direction: column; gap: 0.25rem; }
   .stats li:hover, .steps li:hover { transform: translateY(-8px); box-shadow: 0 8px 0 var(--yellow); }
   .stats strong { font-size: 2.6rem; line-height: 1.2; color: var(--primary-color); }
-  .source { font-size: 0.8rem; color: var(--grey-5); }
+  .source { font-size: 0.8rem; color: var(--grey-6); }
   .source a { text-decoration: underline; }
   .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
   .steps li { border-top: 10px solid var(--yellow); }
