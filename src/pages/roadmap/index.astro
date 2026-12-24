@@ -9,6 +9,30 @@ const phases = [
   { when: "2027 年 4–6 月", title: "固定舉辦(提案)", items: ["每月一次,實作為主、講座為輔", "成果頁放上第一批作品", "邀請長輩分享生活中遇到的麻煩,當作大家的題目"] },
   { when: "2027 年 7 月以後", title: "擴大(提案)", items: ["找學校、企業、政府單位出題或提供展示機會", "網站加上帳號與共用題目庫", "確定長期經營後再買自己的網域"] },
 ];
+
+// 日曆上的行程:[開始, 結束, 短標籤]
+const events = [
+  ["2027-01-01", "2027-01-03", "看網站回覆"],
+  ["2027-01-04", "2027-01-09", "定名分工"],
+  ["2027-01-11", "2027-01-17", "表單上線"],
+  ["2027-01-18", "2027-01-31", "招募"],
+  ["2027-02-01", "2027-02-01", "定日期"],
+  ["2027-02-05", "2027-02-11", "春節休息"],
+  ["2027-02-12", "2027-02-18", "彩排準備"],
+  ["2027-02-19", "2027-02-19", "提醒"],
+  ["2027-02-20", "2027-02-21", "試辦(擇一)"],
+  ["2027-02-22", "2027-02-28", "回饋帳目"],
+];
+const months = [1, 2].map((m) => ({
+  m,
+  blank: new Date(Date.UTC(2027, m - 1, 1)).getUTCDay(),
+  days: Array.from({ length: new Date(Date.UTC(2027, m, 0)).getUTCDate() }, (_, i) => {
+    const date = `2027-0${m}-${String(i + 1).padStart(2, "0")}`;
+    const k = events.findIndex(([a, b]) => date >= a && date <= b);
+    const e = events[k];
+    return { date, d: i + 1, k, label: e && (e[0] === date || i === 0) ? e[2] : "" };
+  }),
+}));
 ---
 
 <Layout pageTitle="未來規劃">
@@ -30,6 +54,23 @@ const phases = [
           ))}
         </ol>
         <h2>第一場之前的行程(提案)</h2>
+        {months.map((mo) => (
+          <div class="cal">
+            <h3>2027 年 {mo.m} 月</h3>
+            <ol>
+              {["日", "一", "二", "三", "四", "五", "六"].map((w) => <li class="wd">{w}</li>)}
+              {Array.from({ length: mo.blank }, () => <li aria-hidden="true" />)}
+              {mo.days.map((x) => (
+                <li data-date={x.date} title={x.k >= 0 ? events[x.k][2] : undefined} class:list={[x.k >= 0 && (x.k % 2 ? "ev b" : "ev a")]}>
+                  <b>{x.d}</b>
+                  {x.label && <span>{x.label}</span>}
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+        <details>
+          <summary>看詳細內容與分工</summary>
         <table>
           <thead><tr><th>日期</th><th>要做的事</th><th>誰</th></tr></thead>
           <tbody>
@@ -45,6 +86,7 @@ const phases = [
             <tr><td>2/22–2/28</td><td>整理回饋表、公開第一次帳目</td><td>兩位帳務</td></tr>
           </tbody>
         </table>
+        </details>
         <h2>怎樣算成功</h2>
         <ul>
           <li>第一階段:200 人加入(完成時間還沒定)</li>
@@ -56,10 +98,34 @@ const phases = [
   </div>
 </Layout>
 
+<script>
+  const mark = () => {
+    const n = new Date();
+    const d = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+    document.querySelector(`.cal li[data-date="${d}"]`)?.setAttribute("aria-current", "date");
+  };
+  mark();
+  document.addEventListener("astro:page-load", mark);
+</script>
+
 <style is:global>
+  .cal li[aria-current="date"] { outline: 3px solid #c2410c; outline-offset: -3px; }
   .roadmap .line { list-style: none; margin: 1.5rem 0 2rem; padding: 0 0 0 1.5rem; border-left: 3px solid var(--primary-color); }
   .roadmap .line > li { position: relative; margin-bottom: 1.25rem; padding: 1rem 1.25rem; border: 2px solid var(--ink); border-radius: 8px; }
   .roadmap .line > li::before { content: ""; position: absolute; left: calc(-1.5rem - 11px); top: 1.2rem; width: 0.9rem; height: 0.9rem; border: 2px solid #1d1f1e; border-radius: 50%; background: var(--yellow); }
   .roadmap .line small { font-weight: 700; color: var(--primary-color); }
   .roadmap .line h3 { margin: 0.15rem 0 0.4rem; }
+</style>
+
+<style is:global>
+  .cal ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; list-style: none !important; padding: 0 !important; margin: 0 0 1rem !important; }
+  .cal li { list-style: none !important; margin: 0 !important; min-height: 3.6rem; padding: 0.2rem; border: 1px solid #8884; border-radius: 4px; font-size: 0.8rem; line-height: 1.3; overflow: hidden; }
+  .cal li.wd { min-height: 0; border: 0; text-align: center; font-weight: 700; }
+  .cal li[aria-hidden] { border: 0; }
+  .cal li::before, .cal li::marker { content: none !important; }
+  .cal li b { display: block; }
+  .cal li span { display: block; font-weight: 700; }
+  .cal li.ev.a { background: #d2e7e0; color: #0d4a43; }
+  .cal li.ev.b { background: #ffe58a; color: #1d1f1e; }
+  @media (max-width: 500px) { .cal li { font-size: 0.65rem; padding: 0.1rem; } }
 </style>
