@@ -20,7 +20,7 @@ import type {
   TocItem,
 } from "./SidebarTypes";
 import { encryptedTocStore } from "@/stores/encryptedTocStore";
-import { sidebarOpen } from "@/stores/sidebarSignal";
+import { sidebarOpen, toggleSidebar } from "@/stores/sidebarSignal";
 
 interface SidebarProps {
   config?: SidebarConfig;
@@ -145,6 +145,16 @@ function Sidebar(props: SidebarProps) {
     if (typeof window === "undefined") return;
     window.removeEventListener("scroll", handleScroll);
     window.removeEventListener("resize", handleResize);
+  });
+
+  onMount(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !sidebarOpen()) return;
+      toggleSidebar();
+      document.querySelector<HTMLButtonElement>(".left-nav-btn")?.focus();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    onCleanup(() => document.removeEventListener("keydown", closeOnEscape));
   });
 
   const selectPanel = (panelId: string) => {
