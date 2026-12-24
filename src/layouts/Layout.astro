@@ -23,7 +23,6 @@ import "@/styles/category-card.css";
 import "@/styles/floating-toolbar.css";
 import "@/styles/about-dialog.css";
 import "@/styles/search-page.css";
-import "@/styles/articles-charts.css";
 import "@/styles/image-zoom.css";
 import "@/styles/header-cover.css";
 import "@/styles/code-block-light.css";
@@ -183,6 +182,12 @@ import HyacineOutlet from "@hyacine/plugin-astro/components/HyacineOutlet.astro"
     </script>
 
     <slot name="head" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:image" content={new URL("/og.png", Astro.site).href} />
+    <meta property="og:url" content={Astro.url.href} />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
 

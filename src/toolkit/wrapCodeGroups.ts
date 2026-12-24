@@ -42,6 +42,6 @@ export function wrapCodeGroups(html: string): string {
       })
       .join("");
 
-    return `<div class="tabs code-group" data-default-value=""><div class="nav" aria-label="Code group 导航"><ul role="tablist"></ul></div><div class="tabs-panels">${tabs}</div></div>`;
+    return `<div class="tabs code-group" data-default-value=""><div class="nav" aria-label="Code group 導覽"><ul role="tablist"></ul></div><div class="tabs-panels">${tabs}</div></div>`;
   });
 }

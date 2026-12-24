@@ -6,7 +6,7 @@ export const DEFAULT_THEME_CONFIG: ShokaXThemeConfig = {
   nav: [
     {
       href: "/",
-      text: "首页",
+      text: "首頁",
       icon: "i-ri-home-line",
     },
     {
@@ -28,7 +28,7 @@ export const DEFAULT_THEME_CONFIG: ShokaXThemeConfig = {
           },
           {
             href: "/tags/",
-            text: "标签",
+            text: "標籤",
             icon: "i-ri-price-tag-3-fill",
           },
           {
@@ -50,7 +50,7 @@ export const DEFAULT_THEME_CONFIG: ShokaXThemeConfig = {
       icon: "i-ri-chat-quote-line",
     },
     {
-      text: "统计",
+      text: "統計",
       href: "/statistics/",
       icon: "i-ri-bar-chart-box-line",
     },

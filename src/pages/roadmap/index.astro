@@ -1,0 +1,65 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import "@/styles/post.css";
+
+const phases = [
+  { when: "2027 年 1 月", title: "準備", items: ["定名稱、分工、開第一次會議", "網站與意願表單上線,開始招募"] },
+  { when: "2027 年 2 月", title: "第一場線上試辦", items: ["暫定 2 月 20 或 21 日下午,約 2 小時", "至少 20 人填意願表", "目標:八成的專案做到可以展示"] },
+  { when: "2027 年 3 月", title: "檢討", items: ["整理回饋表,調整題目難度與時段", "決定是否辦實體工作坊"] },
+  { when: "2027 年 4–6 月", title: "固定舉辦(提案)", items: ["每月一次,實作為主、講座為輔", "成果頁放上第一批作品", "邀請長輩分享生活中遇到的麻煩,當作大家的題目"] },
+  { when: "2027 年 7 月以後", title: "擴大(提案)", items: ["找學校、企業、政府單位出題或提供展示機會", "網站加上帳號與共用題目庫", "確定長期經營後再買自己的網域"] },
+];
+---
+
+<Layout pageTitle="未來規劃">
+  <Fragment slot="head">
+    <meta name="description" content="社群接下來要做什麼、做到什麼程度算成功。" />
+  </Fragment>
+  <div class="article wrap">
+    <article class="post block" data-pagefind-body>
+      <div class="body md roadmap">
+        <h2>接下來要做什麼</h2>
+        <p>時間都是暫定。標「提案」的部分還沒經過成員討論。</p>
+        <ol class="line">
+          {phases.map((p) => (
+            <li>
+              <small>{p.when}</small>
+              <h3>{p.title}</h3>
+              <ul>{p.items.map((i) => <li>{i}</li>)}</ul>
+            </li>
+          ))}
+        </ol>
+        <h2>第一場之前的行程(提案)</h2>
+        <table>
+          <thead><tr><th>日期</th><th>要做的事</th><th>誰</th></tr></thead>
+          <tbody>
+            <tr><td>12/28–1/3</td><td>大家看網站,回覆社群名稱、頁面、日期、經費用途四個問題</td><td>全部成員</td></tr>
+            <tr><td>1/4–1/9</td><td>定名稱、分工、選出第二位帳務、開第一次會議</td><td>劉家愷召集</td></tr>
+            <tr><td>1/11–1/17</td><td>意願表單上線,跟三位分享者確認意願</td><td>表單:劉家愷</td></tr>
+            <tr><td>1/18–1/31</td><td>招募:Discord、認識的學校;1/31 看填表人數</td><td>自願聯繫學校的成員</td></tr>
+            <tr><td>2/1</td><td>2 月 20 或 21 日二選一定案</td><td>全部成員</td></tr>
+            <tr><td>2/5–2/11</td><td>春節,不排工作</td><td>—</td></tr>
+            <tr><td>2/12–2/18</td><td>彩排一次、分組、準備備用題目</td><td>幹部至少 2 位</td></tr>
+            <tr><td>2/19</td><td>提醒參加者</td><td>待分配</td></tr>
+            <tr><td>2/20 或 21</td><td>第一場線上試辦</td><td>全部幹部</td></tr>
+            <tr><td>2/22–2/28</td><td>整理回饋表、公開第一次帳目</td><td>兩位帳務</td></tr>
+          </tbody>
+        </table>
+        <h2>怎樣算成功</h2>
+        <ul>
+          <li>第一階段:200 人加入(完成時間還沒定)</li>
+          <li>50 名活躍成員(每月至少參加 1 次活動,或繳交 1 次進度)</li>
+        </ul>
+        <p><a href="/join/">想一起做?填意願表單 →</a></p>
+      </div>
+    </article>
+  </div>
+</Layout>
+
+<style is:global>
+  .roadmap .line { list-style: none; margin: 1.5rem 0 2rem; padding: 0 0 0 1.5rem; border-left: 3px solid var(--primary-color); }
+  .roadmap .line > li { position: relative; margin-bottom: 1.25rem; padding: 1rem 1.25rem; border: 2px solid var(--ink); border-radius: 8px; }
+  .roadmap .line > li::before { content: ""; position: absolute; left: calc(-1.5rem - 11px); top: 1.2rem; width: 0.9rem; height: 0.9rem; border: 2px solid #1d1f1e; border-radius: 50%; background: var(--yellow); }
+  .roadmap .line small { font-weight: 700; color: var(--primary-color); }
+  .roadmap .line h3 { margin: 0.15rem 0 0.4rem; }
+</style>

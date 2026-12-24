@@ -9,7 +9,7 @@ import { FORM_URL, DISCORD_URL } from "@/site-links";
     <meta name="description" content="先說說你想解決什麼。" />
   </Fragment>
   <div class="article wrap">
-    <article class="post block">
+    <article class="post block" data-pagefind-body>
       <div class="body md">
         <h2>先說說你想解決什麼</h2>
         <p>表單只收必要的資料:</p>
@@ -23,7 +23,7 @@ import { FORM_URL, DISCORD_URL } from "@/site-links";
         {FORM_URL ? (
           <p><a href={FORM_URL} target="_blank" rel="noopener">前往填寫表單 →</a></p>
         ) : (
-          <p><strong>表單準備中,開放後按鈕會出現在這裡。</strong></p>
+          <p><strong>表單準備中,開放後按鈕會出現在這裡。</strong>現在可以先<a href="/topics/">看看有什麼題目</a>,想一想自己要解決什麼,或看<a href="/posts/first-event/">第一場活動</a>的安排。</p>
         )}
         <p>送出意願不等於報名完成。未滿 18 歲參加實體活動需家長同意。</p>
         {DISCORD_URL && <p><a href={DISCORD_URL} target="_blank" rel="noopener">加入 Discord</a></p>}

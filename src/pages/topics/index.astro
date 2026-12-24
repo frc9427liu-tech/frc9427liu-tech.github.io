@@ -1,0 +1,240 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import "@/styles/post.css";
+---
+
+<Layout pageTitle="找題目">
+  <Fragment slot="head">
+    <meta name="description" content="挑一個題目,或提出你遇到的困難。" />
+  </Fragment>
+  <div class="article wrap">
+    <article class="post block" data-pagefind-body>
+      <topic-board>
+        <h2>找一個想解決的題目</h2>
+        <p class="notice">試玩版:題目是範例,你按的「加入」和新增的題目只存在你自己的瀏覽器,別人看不到。</p>
+        <div class="tools">
+          <input type="search" data-q placeholder="搜尋題目,例如:筆記" aria-label="搜尋題目" />
+          <div class="chips" role="group" aria-label="難度">
+            <button type="button" data-level="" aria-pressed="true">全部</button>
+            <button type="button" data-level="入門" aria-pressed="false">入門</button>
+            <button type="button" data-level="進階" aria-pressed="false">進階</button>
+            <button type="button" data-level="挑戰" aria-pressed="false">挑戰</button>
+          </div>
+          <button type="button" class="yellow" data-new>提出題目</button>
+        </div>
+        <ul class="cards" data-list></ul>
+        <p class="hint" data-count aria-live="polite"></p>
+        <p data-empty hidden>沒有符合的題目。換個關鍵字,或自己提一個。</p>
+
+        <dialog data-detail aria-label="題目內容"></dialog>
+
+        <dialog data-form aria-label="提出題目">
+          <form method="dialog">
+            <label>題目名稱<input name="title" required maxlength="30" placeholder="例:回診提醒清單" /></label>
+            <label>誰遇到困難<input name="who" required maxlength="40" /></label>
+            <label>困難是什麼<textarea name="pain" required maxlength="120" rows="2"></textarea></label>
+            <label>第一版要做出什麼<textarea name="goal" required maxlength="120" rows="2"></textarea></label>
+            <label>難度<select name="level"><option>入門</option><option>進階</option><option>挑戰</option></select></label>
+            <p class="hint">請不要寫真名、電話等個人資料。</p>
+            <p class="hint">預覽</p>
+            <div class="preview" data-preview></div>
+            <p class="hint" data-error role="alert"></p>
+            <div class="row">
+              <button type="submit" class="yellow">加到我的清單</button>
+              <button type="button" data-close>取消</button>
+            </div>
+          </form>
+        </dialog>
+      </topic-board>
+    </article>
+  </div>
+</Layout>
+
+<script>
+  type Topic = { id: string; level: string; title: string; who: string; pain: string; goal: string; need: number; mine?: boolean };
+
+  const SEED: Topic[] = [
+    { id: "s1", level: "入門", title: "社團器材借還表", who: "社團器材幹部", pain: "借出去常忘了登記,東西找不到人。", goal: "掃碼就能借還的小表單。", need: 4 },
+    { id: "s2", level: "進階", title: "問句查筆記助手", who: "筆記很多的學生", pain: "讀書筆記散在各處,考前找不到。", goal: "用一句話問,就找到對應的筆記。", need: 3 },
+    { id: "s3", level: "入門", title: "活動常見問題回覆", who: "辦活動的人", pain: "同樣的問題要回很多次。", goal: "自動回答常見問題的聊天機器人。", need: 4 },
+    { id: "s4", level: "入門", title: "回診提醒清單", who: "陪家人回診的人", pain: "單子拍照後就找不到,常忘記日期。", goal: "把看診單整理成提醒清單。", need: 3 },
+    { id: "s5", level: "挑戰", title: "垃圾分類辨識", who: "分不清回收類別的人", pain: "丟之前要查很久。", goal: "拍一張照片就建議分類。", need: 4 },
+    { id: "s6", level: "進階", title: "公車到站語音提醒", who: "看手機不方便的長輩", pain: "到站時間字太小。", goal: "念出常搭路線還有幾分鐘到。", need: 3 },
+  ];
+
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const load = <T,>(key: string, fallback: T): T => {
+    try { return JSON.parse(localStorage.getItem(key) ?? "") as T; } catch { return fallback; }
+  };
+  const save = (key: string, value: unknown) => {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* 無痕模式:只留在這一頁 */ }
+  };
+
+  class TopicBoard extends HTMLElement {
+    mine = load<Topic[]>("topics:mine", []);
+    joined = load<string[]>("topics:joined", []);
+    level = "";
+    logs = load<Record<string, string[]>>("topics:logs", {});
+
+    $<T extends Element = HTMLElement>(sel: string) { return this.querySelector(sel) as unknown as T; }
+
+    connectedCallback() {
+      if (this.dataset.ready) return;
+      this.dataset.ready = "1";
+      const form = this.$<HTMLFormElement>("form");
+      const dialog = this.$<HTMLDialogElement>("[data-form]");
+      this.addEventListener("input", (e) => {
+        if ((e.target as Element).matches("[data-q]")) this.render();
+        if (form.contains(e.target as Node)) this.preview();
+      });
+      this.addEventListener("click", (e) => {
+        const el = e.target as HTMLElement;
+        const chip = el.closest<HTMLElement>("[data-level]");
+        const card = el.closest<HTMLElement>("[data-id]");
+        const join = el.closest<HTMLElement>("[data-join]");
+        const del = el.closest<HTMLElement>("[data-del]");
+        const copy = el.closest<HTMLButtonElement>("[data-copy]");
+        const add = el.closest<HTMLElement>("[data-add]");
+        if (add) {
+          const id = add.dataset.add!;
+          const note = this.$<HTMLInputElement>("[data-log]").value.trim();
+          if (note) {
+            const day = new Date().toLocaleDateString("zh-TW");
+            this.logs = { ...this.logs, [id]: [...(this.logs[id] ?? []), `${day} ${note}`] };
+            save("topics:logs", this.logs);
+            this.open(id);
+            this.$("[data-log]").focus();
+          }
+        } else if (copy) {
+          const t = this.all().find((x) => x.id === copy.dataset.copy)!;
+          const link = t.mine ? "" : `\n${location.origin}/topics/#${t.id}`;
+          const text = `題目:${t.title}(${t.level})\n誰遇到困難:${t.who}\n困難:${t.pain}\n第一版要做出:${t.goal}${link}`;
+          navigator.clipboard.writeText(text).then(
+            () => (copy.textContent = "已複製"),
+            () => (copy.textContent = "複製失敗"),
+          );
+        } else if (chip) {
+          this.level = chip.dataset.level!;
+          this.querySelectorAll("[data-level]").forEach((b) => b.setAttribute("aria-pressed", String(b === chip)));
+          this.render();
+        } else if (join) {
+          const id = join.dataset.join!;
+          this.joined = this.joined.includes(id) ? this.joined.filter((x) => x !== id) : [...this.joined, id];
+          save("topics:joined", this.joined);
+          this.open(id);
+          this.render();
+          this.$("[data-join]").focus();
+        } else if (del) {
+          this.mine = this.mine.filter((t) => t.id !== del.dataset.del);
+          save("topics:mine", this.mine);
+          this.joined = this.joined.filter((x) => x !== del.dataset.del);
+          delete this.logs[del.dataset.del!];
+          save("topics:joined", this.joined);
+          save("topics:logs", this.logs);
+          this.$<HTMLDialogElement>("[data-detail]").close();
+          this.render();
+        } else if (card) this.open(card.dataset.id!);
+        else if (el.closest("[data-new]")) { this.preview(); dialog.showModal(); }
+        else if (el.closest("[data-close]")) el.closest("dialog")!.close();
+      });
+      form.addEventListener("submit", (e) => {
+        const d = this.draft();
+        if (!d.title || !d.who || !d.pain || !d.goal) {
+          e.preventDefault();
+          this.$("[data-error]").textContent = "每一欄都要填,不能只有空白。";
+          return;
+        }
+        this.$("[data-error]").textContent = "";
+        this.mine = [{ ...this.draft(), id: `m${Date.now()}` }, ...this.mine];
+        save("topics:mine", this.mine);
+        form.reset();
+        this.render();
+      });
+      this.render();
+      if (location.hash) this.open(location.hash.slice(1));
+    }
+
+    draft(): Topic {
+      const f = new FormData(this.$<HTMLFormElement>("form"));
+      const v = (k: string) => String(f.get(k) ?? "").trim();
+      return { id: "", level: v("level"), title: v("title"), who: v("who"), pain: v("pain"), goal: v("goal"), need: 4, mine: true };
+    }
+
+    all() { return [...this.mine, ...SEED]; }
+
+    card(t: Topic) {
+      const n = this.joined.includes(t.id) ? 1 : 0;
+      const slots = Array.from({ length: t.need }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("");
+      return `<span class="tag ${esc(t.level)}">${esc(t.level)}</span> <small>${t.mine ? "我提的" : "範例"}${n ? "・已加入" : ""}</small>
+        <h3>${esc(t.title || "題目名稱")}</h3><p>${esc(t.pain || "困難是什麼")}</p>
+        <div class="slots">${slots}<small>還缺 ${t.need - n} 人</small></div>`;
+    }
+
+    preview() { this.$("[data-preview]").innerHTML = this.card(this.draft()); }
+
+    render() {
+      const q = this.$<HTMLInputElement>("[data-q]").value.trim().toLowerCase();
+      const list = this.all().filter((t) => (!this.level || t.level === this.level) && `${t.title}${t.pain}${t.goal}${t.who}`.toLowerCase().includes(q));
+      this.$("[data-list]").innerHTML = list.map((t) => `<li><button type="button" data-id="${esc(t.id)}">${this.card(t)}</button></li>`).join("");
+      this.$("[data-count]").textContent = `${list.length} 個題目`;
+      this.$("[data-empty]").hidden = list.length > 0;
+    }
+
+    open(id: string) {
+      const t = this.all().find((x) => x.id === id);
+      if (!t) return;
+      const box = this.$<HTMLDialogElement>("[data-detail]");
+      box.innerHTML = `${this.card(t)}
+        <dl><dt>誰遇到困難</dt><dd>${esc(t.who)}</dd><dt>第一版要做出什麼</dt><dd>${esc(t.goal)}</dd></dl>
+        <h4>進度紀錄</h4>
+        <ul>${(this.logs[t.id] ?? []).map((x) => `<li>${esc(x)}</li>`).join("") || "<li>還沒有紀錄</li>"}</ul>
+        ${this.joined.includes(t.id) ? `<div class="log"><input data-log maxlength="80" aria-label="新增進度" placeholder="今天做了什麼" /><button type="button" data-add="${esc(t.id)}">記下來</button></div>` : "<p class=\"hint\">加入後可以記自己的進度(只存在你的瀏覽器)。</p>"}
+        <div class="row">
+          <button type="button" class="yellow" data-join="${esc(t.id)}">${this.joined.includes(t.id) ? "退出" : "我要加入"}</button>
+          ${t.mine ? `<button type="button" data-del="${esc(t.id)}">刪除這題</button>` : ""}
+          <button type="button" data-copy="${esc(t.id)}">複製分享文字</button>
+          <button type="button" data-close>關閉</button>
+        </div>`;
+      if (!box.open) box.showModal();
+    }
+  }
+  if (!customElements.get("topic-board")) customElements.define("topic-board", TopicBoard);
+</script>
+
+<style is:global>
+  topic-board { display: block; padding: 1.5rem 1.25rem; }
+  topic-board h2 { font-size: 1.6rem !important; font-weight: 900; margin: 0 0 0.75rem; }
+  topic-board .notice { background: #fdf0bc; color: #1d1f1e; border-radius: 6px; padding: 0.5rem 0.75rem; font-size: 0.85rem; }
+  topic-board .tools, topic-board .chips, topic-board .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  topic-board .tools { margin: 1rem 0; }
+  topic-board input, topic-board textarea, topic-board select { font: inherit; width: 100%; padding: 0.45rem 0.6rem; border: 2px solid #7f8583; border-radius: 6px; background: #fff; color: #1d1f1e; }
+  topic-board .tools input { flex: 1 1 12rem; width: auto; }
+  topic-board .row button, topic-board .tools button { font: inherit; font-weight: 700; cursor: pointer; padding: 0.4rem 0.9rem; border: 2px solid #1d1f1e; border-radius: 6px; background: #fff; color: #1d1f1e; }
+  topic-board .chips button[aria-pressed="true"] { background: #0d4a43; color: #fff; }
+  topic-board button.yellow { background: #fecf1f !important; color: #1d1f1e; }
+  topic-board .cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+  topic-board .cards li { display: flex; }
+  topic-board .cards button, topic-board .preview { font: inherit; text-align: left; width: 100%; padding: 1.1rem; border: 2px solid #1d1f1e; border-radius: 8px; background: #fff; color: #1d1f1e; }
+  topic-board .cards button { cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+  topic-board .cards button:hover, topic-board .cards button:focus-visible { transform: translateY(-8px); box-shadow: 0 8px 0 #fecf1f; }
+  topic-board h3 { margin: 0.6rem 0 0.3rem; font-size: 1.15rem; font-weight: 800; }
+  topic-board .tag { display: inline-block; border: 2px solid #1d1f1e; border-radius: 4px; padding: 0 0.5rem; font-size: 0.8rem; font-weight: 700; background: #d2e7e0; }
+  topic-board .tag.進階 { background: #f8df7b; }
+  topic-board .tag.挑戰 { background: #ffc2b0; }
+  topic-board .slots { display: flex; align-items: center; gap: 0.3rem; }
+  topic-board .slots i { width: 1.1rem; height: 0.7rem; border: 2px solid #1d1f1e; }
+  topic-board .slots i.on { background: #0d4a43; }
+  topic-board dialog { margin: auto; width: min(30rem, 92vw); max-height: 85vh; padding: 1.5rem; border: 2px solid #1d1f1e; border-radius: 10px; background: #fff; color: #1d1f1e; box-shadow: 0 10px 0 #fecf1f; }
+  topic-board dialog::backdrop { background: rgb(13 74 67 / 0.65); }
+  topic-board dt { font-weight: 800; color: #0d4a43; margin-top: 0.75rem; }
+  topic-board dd { margin: 0; }
+  topic-board .row { margin-top: 1rem; }
+  topic-board h4 { font-weight: 800; color: #0d4a43; margin: 0.75rem 0 0.25rem; }
+  topic-board .log { display: flex; gap: 0.5rem; }
+  topic-board .log button { font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; padding: 0.4rem 0.9rem; border: 2px solid #1d1f1e; border-radius: 6px; background: #fff; color: #1d1f1e; }
+  topic-board label { display: block; font-weight: 700; margin-bottom: 0.6rem; }
+  topic-board .hint { font-size: 0.8rem; margin: 0.25rem 0; }
+  @media (prefers-reduced-motion: reduce) { topic-board .cards button { transition: none; } }
+  /* 卡片與對話框固定白底,深色模式下文字不可跟著主題變淺 */
+  topic-board .cards h3, topic-board .preview h3, topic-board dialog h3, topic-board dialog h4 { color: #0d4a43 !important; }
+</style>

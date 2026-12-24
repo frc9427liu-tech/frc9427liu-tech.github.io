@@ -144,7 +144,7 @@ function FloatingToolbar(props: FloatingToolbarProps) {
         <button
           type="button"
           onclick={toggleSidebarOnMobile}
-          aria-label="切换侧栏"
+          aria-label="切換側欄"
           aria-pressed={sidebarOpen()}
           class={sidebarOpen() ? "active" : ""}
         >

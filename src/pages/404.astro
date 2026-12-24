@@ -1,0 +1,20 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import "@/styles/post.css";
+---
+
+<Layout pageTitle="找不到頁面">
+  <Fragment slot="head">
+    <meta name="description" content="找不到這個頁面,回首頁或找題目看看。" />
+  </Fragment>
+  <div class="article wrap">
+    <article class="post block">
+      <div class="body md">
+        <h2>這一頁不存在</h2>
+        <p>網址可能打錯了,或這一頁已經拿掉。</p>
+        <p><a href="/">回首頁 →</a></p>
+        <p><a href="/topics/">去找題目 →</a></p>
+      </div>
+    </article>
+  </div>
+</Layout>

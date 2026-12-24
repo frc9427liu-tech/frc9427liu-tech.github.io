@@ -37,8 +37,8 @@ const parseDate = (value: string | Date | undefined, fallback: Date) => {
 };
 
 const fallbackDate = new Date();
-const title = frontmatter.title || "关于";
-const description = frontmatter.description || "关于页面";
+const title = frontmatter.title || "關於我們";
+const description = frontmatter.description || "我們是誰、為什麼做、怎麼參加。";
 const publishDate = parseDate(frontmatter.date, fallbackDate);
 const updatedDate = frontmatter.updated
   ? parseDate(frontmatter.updated, publishDate)

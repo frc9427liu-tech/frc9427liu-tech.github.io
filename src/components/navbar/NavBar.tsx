@@ -68,12 +68,10 @@ function NavBar(props: NavBarProps) {
     setIsDark(next === "dark");
   };
 
-  const randomPostLabel = t("random.title");
-
   return (
     <nav
       id="nav"
-      aria-label="主导航"
+      aria-label="主導覽"
       class={`h-12.5 fixed top-0 w-full z-9 backdrop-blur-8 backdrop-saturate-180 ${atTop() ? "nav-top" : "nav-bg"}`.trim()}
       style={showNav() ? "" : "transform: translateY(-100%);"}
     >
@@ -81,16 +79,6 @@ function NavBar(props: NavBarProps) {
         <LeftNavBtn clickCallback={props.clickToggleCallback} />
         <MenuBar name={props.name} navLinks={props.navLinks} />
         <RightNavBar>
-          <li>
-            <a
-              href="/random/"
-              class="nav-action text-5"
-              aria-label={randomPostLabel}
-              title={randomPostLabel}
-            >
-              <div class="i-ri-dice-line"></div>
-            </a>
-          </li>
           <li>
             <button
               type="button"

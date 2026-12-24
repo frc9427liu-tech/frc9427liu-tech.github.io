@@ -40,6 +40,9 @@ function formatDate(date: Date): string {
 ---
 
 <Layout pageTitle={t("archive.title")}>
+  <Fragment slot="head">
+    <meta name="description" content="社群所有文章,依時間排列。" />
+  </Fragment>
   <div class="wrap">
     <div class="timeline">
       <h2 class="item header">

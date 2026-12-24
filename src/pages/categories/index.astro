@@ -67,6 +67,9 @@ type CategoryWithChildren = Category & { children?: CategoryWithChildren[] };
 ---
 
 <Layout pageTitle={t("category.title")}>
+  <Fragment slot="head">
+    <meta name="description" content="依分類瀏覽社群文章。" />
+  </Fragment>
   <div class="wrap">
     <div class="timeline">
       {
