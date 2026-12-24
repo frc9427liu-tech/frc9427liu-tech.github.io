@@ -25,9 +25,48 @@ import { FORM_URL, DISCORD_URL } from "@/site-links";
         ) : (
           <p><strong>表單準備中,開放後按鈕會出現在這裡。</strong>現在可以先<a href="/topics/">看看有什麼題目</a>,想一想自己要解決什麼,或看<a href="/posts/first-event/">第一場活動</a>的安排。</p>
         )}
+        <h3>先把答案寫好</h3>
+        <p>填完按「複製」,傳給邀請你的幹部,或等表單開放時貼上。內容只留在你的裝置,網站不會收到。</p>
+        <form id="draft">
+          <label>想解決的問題<textarea name="想解決的問題" rows="3" required></textarea></label>
+          <label>稱呼(不用本名)<input name="稱呼" required /></label>
+          <label>聯絡方式(Email 或 Discord)<input name="聯絡方式" required /></label>
+          <label>年齡區間<select name="年齡區間"><option>未滿 15</option><option>15–17</option><option>18–22</option><option>23–59</option><option>60 以上</option></select></label>
+          <label>可出席時段<input name="可出席時段" placeholder="例:週末下午" /></label>
+          <button type="submit">複製</button>
+          <p id="draft-msg" role="status"></p>
+        </form>
         <p>送出意願不等於報名完成。未滿 18 歲參加實體活動需家長同意。</p>
         {DISCORD_URL && <p><a href={DISCORD_URL} target="_blank" rel="noopener">加入 Discord</a></p>}
       </div>
     </article>
   </div>
 </Layout>
+
+<script>
+  const bind = () => {
+    const f = document.querySelector<HTMLFormElement>("#draft");
+    if (!f || f.dataset.bound) return;
+    f.dataset.bound = "1";
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = f.querySelector("#draft-msg")!;
+      const text = [...new FormData(f)].map(([k, v]) => `${k}:${String(v).trim() || "未填"}`).join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        msg.textContent = "已複製,貼給幹部就可以了。";
+      } catch {
+        msg.textContent = text;
+      }
+    });
+  };
+  bind();
+  document.addEventListener("astro:page-load", bind);
+</script>
+
+<style is:global>
+  #draft label { display: block; font-weight: 700; margin-bottom: 0.7rem; }
+  #draft input, #draft textarea, #draft select { display: block; width: 100%; margin-top: 0.25rem; padding: 0.5rem 0.7rem; border: 2px solid #8886; border-radius: 6px; background: #fff; color: #1d1f1e; font: inherit; font-weight: 400; }
+  #draft button { padding: 0.5rem 1.4rem; border: 2px solid #1d1f1e; border-radius: 6px; background: #ffd21e; color: #1d1f1e; font: inherit; font-weight: 700; cursor: pointer; }
+  #draft-msg { white-space: pre-wrap; }
+</style>
