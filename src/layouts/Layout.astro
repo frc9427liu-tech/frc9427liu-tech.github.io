@@ -191,7 +191,7 @@ import HyacineOutlet from "@hyacine/plugin-astro/components/HyacineOutlet.astro"
 
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
 
-    <title>{pageTitle}</title>
+    <title>{pageTitle.includes("AI 實作社群") ? pageTitle : `${pageTitle}｜AI 實作社群`}</title>
   </head>
   <body data-layout-mode={layoutMode}>
     <NavBar
