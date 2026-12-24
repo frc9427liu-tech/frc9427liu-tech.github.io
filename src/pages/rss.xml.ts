@@ -24,6 +24,7 @@ export async function GET(context: APIContext) {
     description,
     // 项目路由要求保留尾斜杠
     trailingSlash: true,
+    customData: "<language>zh-TW</language>",
     site: context.site ?? "https://preview.astro.kaitaku.xyz",
     items: published.map((post) => ({
       title: post.data.title,
